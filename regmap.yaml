@@ -1,0 +1,72 @@
+ip: xhci
+contract: { aw: 9, dw: 32 }
+base: 0x10022000
+size: 0x200
+params: [ports]
+regs:
+  - name: cap_hciver
+    offset: 0x000
+    desc: CAPLENGTH and HCIVERSION 1.2.0
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: hcsparams1
+    offset: 0x004
+    desc: Structural parameters (MaxPorts, MaxSlots)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: usbcmd
+    offset: 0x020
+    desc: USB command (bit0 R/S, bit1 HCRST, bit2 INTE)
+    fields:
+      - { name: rs, bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: hcrst, bits: "1:1", sw: rw, hw: r, swmod: true, reset: 0 }
+      - { name: inte, bits: "2:2", sw: rw, hw: r, reset: 0 }
+  - name: usbsts
+    offset: 0x024
+    desc: USB status (bit0 HCH, bit3 EINT, bit4 PCD)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: usbsts_clr
+    offset: 0x028
+    desc: USB status W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: crcr
+    offset: 0x038
+    desc: Command ring control register base address
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: cmd_trb
+    offset: 0x040
+    desc: PIO command TRB control ({slot[31:24], trb_type[15:10]})
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: evt_trb0
+    offset: 0x050
+    desc: Command completion TRB pointer / status ({cc[31:24], slot[7:0]})
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: doorbell
+    offset: 0x060
+    desc: Host/device doorbell write trigger
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: portsc
+    offset: 0x080
+    array: { count: ports, stride: 4 }
+    desc: Port status and control (bit0 CCS, bit1 PED, bit21 PRC)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: port_ctl
+    offset: 0x0A0
+    array: { count: ports, stride: 4 }
+    desc: Port reset/power control (bit4 PR, bit21 PRC W1C)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: dma_cnt
+    offset: 0x0C0
+    desc: Completed DMA TRB fetch counter
+    feature: dma
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0x1F4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0x1F8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0x1FC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

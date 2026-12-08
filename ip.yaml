@@ -1,0 +1,65 @@
+name: xhci
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: xhci-xirang-bsv
+  display_name: USB 3.x xHCI 1.2 Host Controller
+  summary: xHCI host controller with HCRST, root hub PORTSC port reset, command TRB ring, and optional RegManager DMA.
+  category: connectivity
+  subcategories:
+  - usb
+  - xhci
+  ip_family: xhci
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 9
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  ports:
+    type: int
+    default: 2
+    range:
+    - 1
+    - 4
+    desc: Number of root hub USB ports
+features:
+  dma:
+    type: bool
+    default: false
+    desc: Enable RegManager TRB command ring DMA fetch from CRCR
+test:
+  extra:
+  - ports: 4
+    dma: true
+  - ports: 1
+    dma: false
+emit:
+- kind: bsv
+  package: Xhci
+  module: mkXhci
+  config_type: XhciCfg
+  interface: XhciIfc
+  ctrl: regs
+  pins:
+  - name: dma
+    type: RegManager
+    targs:
+    - 32
+    - 32
+    when:
+      dma: true
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
